@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import re
 from pathlib import Path
 from uuid import uuid4
@@ -14,16 +15,17 @@ from app.ocr import OCRService, UnsupportedFileTypeError
 from app.question_splitter import split_question_answers
 
 
-app = FastAPI(title="Exam Paper Submission System")
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-templates = Jinja2Templates(directory="app/templates")
-
-
-@app.on_event("startup")
-def ensure_storage_dirs() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     settings = get_settings()
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     settings.output_dir.mkdir(parents=True, exist_ok=True)
+    yield
+
+
+app = FastAPI(title="Exam Paper Submission System", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+templates = Jinja2Templates(directory="app/templates")
 
 
 @app.get("/")
