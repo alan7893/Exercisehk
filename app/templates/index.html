@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ settings.app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <p class="eyebrow">Exam submission OCR</p>
+        <h1>Upload a student answer paper and download a question-by-question DOCX.</h1>
+        <p>
+          The system accepts {{ supported_types }} files, extracts the answer text with
+          <strong>{{ settings.ocr_engine }}</strong>, splits it by question number, and generates a Word document.
+        </p>
+      </section>
+
+      <form class="card" action="/submissions" method="post" enctype="multipart/form-data">
+        <label for="file">Student answer file</label>
+        <input id="file" name="file" type="file" accept=".pdf,image/*" required />
+        <p class="hint">Maximum upload size: {{ settings.max_upload_mb }} MB.</p>
+
+        <label class="checkbox">
+          <input type="checkbox" name="use_ai_refine" value="true" />
+          Use AI cleanup after OCR
+        </label>
+        <p class="hint">
+          AI cleanup preserves student wording but removes obvious OCR artifacts. Configure a Qwen-compatible
+          endpoint with <code>AI_BASE_URL</code> and <code>AI_MODEL</code>.
+        </p>
+
+        <button type="submit">Process and download DOCX</button>
+      </form>
+
+      <section class="card secondary">
+        <h2>Open-source AI option</h2>
+        <p>
+          For Qwen-VL OCR, set <code>OCR_ENGINE=qwen_vl</code> and point <code>AI_BASE_URL</code>
+          to an OpenAI-compatible server such as Ollama, vLLM, or LM Studio.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
